@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>items</key>
+	<array>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>ProMax16 — iPhone 16 Pro Max (iOS 18)</string>
+			<key>footerText</key>
+			<string>Dành cho iPhone 6 chạy iOS 12.5.7. Phong cách iOS 18 chuẩn — KHÔNG hiệu ứng Liquid Glass, KHÔNG giao diện iPhone Duo. Nhấn Respring sau khi thay đổi cài đặt.</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.danpropc.promax16</string>
+			<key>key</key>
+			<string>enabled</string>
+			<key>label</key>
+			<string>Bật ProMax16</string>
+		</dict>
+
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Tính năng iPhone 16 Pro Max</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.danpropc.promax16</string>
+			<key>key</key>
+			<string>dynamicIslandEnabled</string>
+			<key>label</key>
+			<string>Dynamic Island &amp; Action Button</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.danpropc.promax16</string>
+			<key>key</key>
+			<string>gesturesEnabled</string>
+			<key>label</key>
+			<string>Cử chỉ vuốt &amp; Thanh Home Bar</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.danpropc.promax16</string>
+			<key>key</key>
+			<string>modernStatusBarEnabled</string>
+			<key>label</key>
+			<string>Thanh trạng thái iPhone 16</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.danpropc.promax16</string>
+			<key>key</key>
+			<string>batteryPercentInIconEnabled</string>
+			<key>label</key>
+			<string>Phần trăm pin trong viên pin</string>
+		</dict>
+
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Giao diện iOS 18 (Không Liquid Glass)</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.danpropc.promax16</string>
+			<key>key</key>
+			<string>lockScreenEnabled</string>
+			<key>label</key>
+			<string>Màn hình khóa iOS 18 (Đồng hồ + Đèn pin/Cam)</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.danpropc.promax16</string>
+			<key>key</key>
+			<string>floatingDockEnabled</string>
+			<key>label</key>
+			<string>Dock bo tròn nổi &amp; Thư mục mới</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.danpropc.promax16</string>
+			<key>key</key>
+			<string>searchPillEnabled</string>
+			<key>label</key>
+			<string>Nút Tìm kiếm trên Dock</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.danpropc.promax16</string>
+			<key>key</key>
+			<string>sideVolumeHUDEnabled</string>
+			<key>label</key>
+			<string>Thanh âm lượng cạnh trái (iOS 18)</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.danpropc.promax16</string>
+			<key>key</key>
+			<string>controlCenterEnabled</string>
+			<key>label</key>
+			<string>Trung tâm điều khiển iOS 18 + Nút nguồn</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.danpropc.promax16</string>
+			<key>key</key>
+			<string>modernNotificationsEnabled</string>
+			<key>label</key>
+			<string>Thông báo bo tròn hiện đại</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.danpropc.promax16</string>
+			<key>key</key>
+			<string>darkElementsEnabled</string>
+			<key>label</key>
+			<string>Giao diện tối (Bàn phím, Dock, Thông báo)</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.danpropc.promax16</string>
+			<key>key</key>
+			<string>hapticsEnabled</string>
+			<key>label</key>
+			<string>Phản hồi rung nhẹ</string>
+		</dict>
+
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Hệ thống</string>
+		</dict>
+		<dict>
+			<key>action</key>
+			<string>respringDevice</string>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>Respring (Áp dụng thay đổi)</string>
+		</dict>
+		<dict>
+			<key>action</key>
+			<string>resetPreferences</string>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>Đặt lại mặc định</string>
+		</dict>
+		<dict>
+			<key>action</key>
+			<string>openGitHub</string>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>GitHub — danpropc/ProMax16-iOS12</string>
+		</dict>
+	</array>
+	<key>title</key>
+	<string>ProMax16</string>
+</dict>
+</plist>

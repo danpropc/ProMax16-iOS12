@@ -1,0 +1,9 @@
+{
+    entry = {
+        bundle = ProMax16Prefs;
+        cell = PSLinkCell;
+        detail = PM16RootListController;
+        isController = 1;
+        label = "ProMax16";
+    };
+}

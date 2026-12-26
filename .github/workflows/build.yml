@@ -1,0 +1,58 @@
+name: Build ProMax16 (.deb)
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build arm64 .deb for iOS 12.5.7
+    runs-on: macos-latest
+    env:
+      THEOS: /Users/runner/theos
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies (ldid, dpkg, xz)
+        run: |
+          brew install ldid dpkg xz
+
+      - name: Install Theos and iOS SDK
+        run: |
+          git clone --recursive --depth=1 https://github.com/theos/theos.git "$THEOS"
+          mkdir -p "$THEOS/sdks"
+          curl -fsSL https://github.com/theos/sdks/archive/refs/heads/master.tar.gz -o /tmp/sdks.tar.gz
+          tar -xzf /tmp/sdks.tar.gz -C /tmp
+          mv /tmp/sdks-master/iPhoneOS14.5.sdk "$THEOS/sdks/"
+          rm -rf /tmp/sdks.tar.gz /tmp/sdks-master
+
+      - name: Build .deb package
+        run: |
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=
+          ls -lh packages/
+
+      - name: Upload .deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ProMax16-iOS12-deb
+          path: packages/*.deb
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          DEB_FILE=$(ls packages/*.deb | head -n 1)
+          TAG="v1.0.0"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$DEB_FILE" --clobber
+          else
+            gh release create "$TAG" "$DEB_FILE" \
+              --title "ProMax16 v1.0.0 — iPhone 16 Pro Max cho iPhone 6 (iOS 12.5.7)" \
+              --notes "Tweak biến iPhone 6 (iOS 12.5.7) thành trải nghiệm iPhone 16 Pro Max (phong cách iOS 18): Dynamic Island, Action Button, cử chỉ vuốt + Home Bar, Màn hình khóa iOS 18, Thanh âm lượng cạnh trái, Dock bo tròn + nút Tìm kiếm, Trung tâm điều khiển bo tròn + nút nguồn, giao diện tối. KHÔNG hiệu ứng Liquid Glass, KHÔNG giao diện iPhone Duo."
+          fi
