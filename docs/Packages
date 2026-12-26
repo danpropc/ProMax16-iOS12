@@ -7,11 +7,11 @@ Section: Tweaks
 Depends: mobilesubstrate (>= 0.9.5000), preferenceloader (>= 2.2.3)
 Depiction: https://github.com/danpropc/ProMax16-iOS12
 Architecture: iphoneos-arm
-Version: 1.0.1
+Version: 1.0.2
 Installed-Size: 216
-Filename: debs/com.danpropc.promax16_1.0.1_iphoneos-arm.deb
-Size: 45408
-MD5sum: 5d525bf366f163389ce5905d30004172
-SHA1: e7e82d3c45cf50a68f9948f7f1b7a388bad7530f
-SHA256: faf2efa43ed811ddb9eb81908bf4c67f462a2eff0568109e8648d835ea9d71d6
+Filename: debs/com.danpropc.promax16_1.0.2_iphoneos-arm.deb
+Size: 45430
+MD5sum: 5942ccde7821a600c41ce62233076a35
+SHA1: 7b6e3b4ac485f7eaa6c459ded9e2ad86f733ad1f
+SHA256: 8ebc915f7f25d7801f5a7e73280205c0fd85e5c5637b9a091ce2e13c5a716a47
 
