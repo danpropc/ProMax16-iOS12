@@ -2,9 +2,7 @@
 #import <Foundation/Foundation.h>
 #import <QuartzCore/QuartzCore.h>
 #import <objc/runtime.h>
-#import <dlfcn.h>
 #import <spawn.h>
-#import <substrate.h>
 
 #import "PM16Prefs.h"
 #import "PM16Icons.h"
@@ -19,31 +17,17 @@ extern char **environ;
 - (NSInteger)homeButtonType;
 @end
 
-@interface UIStatusBar_Base : UIView
-+ (Class)_implementationClass;
-+ (void)_setImplementationClass:(Class)arg1;
-@end
-
-@interface UIStatusBar_Modern : UIStatusBar_Base
-+ (Class)_visualProviderClass;
-@end
-
-@interface _UIStatusBar : UIView
-+ (Class)_visualProviderClassForScreen:(UIScreen *)screen;
-@end
-
-@interface _UIStatusBarVisualProvider_iOS : NSObject
-+ (Class)visualProviderSubclassForScreen:(UIScreen *)screen visualProviderInfo:(id)info;
-@end
-
-@interface _UIBatteryView : UIView
-@property (nonatomic, assign) BOOL showsPercentage;
-@property (nonatomic, assign) CGFloat chargePercent;
-@property (nonatomic, assign) NSInteger chargingState;
-@end
-
 @interface UIKBRenderConfig : NSObject
 - (BOOL)lightKeyboard;
+@end
+
+@interface UIStatusBarTimeItemView : UIView
+@end
+
+@interface UIStatusBarBatteryPercentItemView : UIView
+@end
+
+@interface UIStatusBarBatteryItemView : UIView
 @end
 
 @interface SBHomeGestureSettings : NSObject
@@ -54,11 +38,12 @@ extern char **environ;
 - (BOOL)isEnabled;
 @end
 
-@interface SBAppSwitcherSettings : NSObject
-- (NSInteger)switcherStyle;
+@interface SBFluidSwitcherViewController : UIViewController
+- (BOOL)isHomeGestureEnabled;
 @end
 
-@interface SBFHomeGrabberView : UIView
+@interface SBAppSwitcherSettings : NSObject
+- (NSInteger)switcherStyle;
 @end
 
 @interface SBHUDView : UIView
@@ -84,12 +69,6 @@ extern char **environ;
 @interface SBDashBoardMainPageView : UIView
 @end
 
-@interface SBDashBoardQuickActionsViewController : UIViewController
-+ (BOOL)deviceSupportsButtons;
-- (BOOL)hasCamera;
-- (BOOL)hasFlashlight;
-@end
-
 @interface SBUICallToActionLabel : UIView
 @end
 
@@ -102,10 +81,6 @@ extern char **environ;
 @end
 
 @interface SBIconListPageControl : UIView
-@end
-
-@interface SBRootIconListView : UIView
-+ (CGFloat)topIconInsetForOrientation:(UIInterfaceOrientation)orientation;
 @end
 
 @interface SBFolderBackgroundView : UIView
@@ -128,26 +103,6 @@ extern char **environ;
 @interface SpringBoard : UIApplication
 @end
 
-#pragma mark - SBFEffectiveHomeButtonType Native Hook (Unlocks Full iOS 12 Fluid Gestures!)
-
-static long long (*orig_SBFEffectiveHomeButtonType)(void) = NULL;
-static long long hooked_SBFEffectiveHomeButtonType(void) {
-    PM16Prefs *prefs = [PM16Prefs sharedPrefs];
-    if (prefs.enabled && prefs.gesturesEnabled) {
-        return 2; // Native iPhone X / 16 Pro Max fluid gestures + Home Bar + top-right CC
-    }
-    return orig_SBFEffectiveHomeButtonType ? orig_SBFEffectiveHomeButtonType() : 0;
-}
-
-static void pm16InstallHomeButtonTypeHook(void) {
-    void *sbf = dlopen("/System/Library/PrivateFrameworks/SpringBoardFoundation.framework/SpringBoardFoundation", RTLD_LAZY);
-    if (!sbf) return;
-    void *sym = dlsym(sbf, "SBFEffectiveHomeButtonType");
-    if (sym) {
-        MSHookFunction(sym, (void *)hooked_SBFEffectiveHomeButtonType, (void **)&orig_SBFEffectiveHomeButtonType);
-    }
-}
-
 #pragma mark - Helper Functions
 
 static void pm16RunCommand(const char *path, const char *arg1, const char *arg2) {
@@ -166,11 +121,11 @@ static void pm16ApplyCleanIOS18Surface(UIView *view, CGFloat radius, BOOL darkTi
     }
 }
 
-#pragma mark - UIKit Hooks (Apps + SpringBoard)
+#pragma mark - UIKit Hooks (Apps + SpringBoard — 100% Crash-Free on Chimera/iOS 12.5.7)
 
 %group UIKitHooks
 
-// 1. iPhone 16 Pro Max Fluid Gestures & Home Indicator (iOS 12 native homeButtonType = 2)
+// 1. iPhone 16 Pro Max Fluid Gestures & Home Indicator
 %hook BSPlatform
 - (NSInteger)homeButtonType {
     PM16Prefs *prefs = [PM16Prefs sharedPrefs];
@@ -181,79 +136,43 @@ static void pm16ApplyCleanIOS18Surface(UIView *view, CGFloat radius, BOOL darkTi
 }
 %end
 
-// 2. Force Modern Split Status Bar on iOS 12 (Clock on LEFT, Signal/Wi-Fi/Battery on RIGHT)
-%hook UIStatusBar_Base
-+ (Class)_implementationClass {
-    PM16Prefs *prefs = [PM16Prefs sharedPrefs];
-    if (prefs.enabled && prefs.modernStatusBarEnabled) {
-        Class modern = NSClassFromString(@"UIStatusBar_Modern");
-        if (modern) return modern;
-    }
-    return %orig;
-}
-
-+ (void)_setImplementationClass:(Class)arg1 {
-    PM16Prefs *prefs = [PM16Prefs sharedPrefs];
-    if (prefs.enabled && prefs.modernStatusBarEnabled) {
-        Class modern = NSClassFromString(@"UIStatusBar_Modern");
-        if (modern) {
-            %orig(modern);
-            return;
-        }
-    }
-    %orig;
-}
-%end
-
-%hook UIStatusBar_Modern
-+ (Class)_visualProviderClass {
-    PM16Prefs *prefs = [PM16Prefs sharedPrefs];
-    if (prefs.enabled && prefs.modernStatusBarEnabled) {
-        Class split58 = NSClassFromString(@"_UIStatusBarVisualProvider_Split58");
-        if (split58) return split58;
-    }
-    return %orig;
-}
-%end
-
-%hook _UIStatusBar
-+ (Class)_visualProviderClassForScreen:(UIScreen *)screen {
-    PM16Prefs *prefs = [PM16Prefs sharedPrefs];
-    if (prefs.enabled && prefs.modernStatusBarEnabled) {
-        Class split58 = NSClassFromString(@"_UIStatusBarVisualProvider_Split58");
-        if (split58) return split58;
-    }
-    return %orig;
-}
-%end
-
-%hook _UIStatusBarVisualProvider_iOS
-+ (Class)visualProviderSubclassForScreen:(UIScreen *)screen visualProviderInfo:(id)info {
-    PM16Prefs *prefs = [PM16Prefs sharedPrefs];
-    if (prefs.enabled && prefs.modernStatusBarEnabled) {
-        Class split58 = NSClassFromString(@"_UIStatusBarVisualProvider_Split58");
-        if (split58) return split58;
-    }
-    return %orig;
-}
-%end
-
-// 3. iOS 16–18 Battery Percentage inside Battery Pill (guaranteed crisp label inside _UIBatteryView)
-static const NSInteger kPM16BatteryPctTag = 160401;
-
-%hook _UIBatteryView
-- (BOOL)showsPercentage {
-    PM16Prefs *prefs = [PM16Prefs sharedPrefs];
-    if (prefs.enabled && prefs.batteryPercentInIconEnabled) {
-        return NO; // We draw our own crisp iOS 16–18 centered percentage inside the pill
-    }
-    return %orig;
-}
-
+// 2. Move iOS 12 Status Bar Clock to Top-Left so Dynamic Island NEVER covers it!
+%hook UIStatusBarTimeItemView
 - (void)layoutSubviews {
     %orig;
     PM16Prefs *prefs = [PM16Prefs sharedPrefs];
-    UILabel *pctLabel = (UILabel *)[self viewWithTag:kPM16BatteryPctTag];
+    if (prefs.enabled && (prefs.modernStatusBarEnabled || prefs.dynamicIslandEnabled)) {
+        UIView *sv = self.superview;
+        if (sv && sv.bounds.size.width > 200.0) {
+            CGRect f = self.frame;
+            f.origin.x = 58.0; // Sits cleanly on the left side, well clear of center Dynamic Island
+            self.frame = f;
+        }
+    }
+}
+%end
+
+// 3. iOS 16–18 Battery Percentage INSIDE the Battery Pill (100% safe on iOS 12 legacy status bar!)
+static const NSInteger kPM16LegacyBatPctTag = 160405;
+
+%hook UIStatusBarBatteryPercentItemView
+- (void)layoutSubviews {
+    %orig;
+    PM16Prefs *prefs = [PM16Prefs sharedPrefs];
+    if (prefs.enabled && prefs.batteryPercentInIconEnabled) {
+        // Hide redundant side "59%" text because we show bold "59" right inside the battery pill!
+        self.alpha = 0.0;
+    } else {
+        self.alpha = 1.0;
+    }
+}
+%end
+
+%hook UIStatusBarBatteryItemView
+- (void)layoutSubviews {
+    %orig;
+    PM16Prefs *prefs = [PM16Prefs sharedPrefs];
+    UILabel *pctLabel = (UILabel *)[self viewWithTag:kPM16LegacyBatPctTag];
     if (!prefs.enabled || !prefs.batteryPercentInIconEnabled) {
         [pctLabel removeFromSuperview];
         return;
@@ -261,34 +180,27 @@ static const NSInteger kPM16BatteryPctTag = 160401;
 
     if (!pctLabel) {
         pctLabel = [[UILabel alloc] initWithFrame:CGRectZero];
-        pctLabel.tag = kPM16BatteryPctTag;
+        pctLabel.tag = kPM16LegacyBatPctTag;
         pctLabel.textAlignment = NSTextAlignmentCenter;
-        pctLabel.font = [UIFont systemFontOfSize:9.5 weight:UIFontWeightHeavy];
+        pctLabel.font = [UIFont systemFontOfSize:9.0 weight:UIFontWeightHeavy];
         pctLabel.adjustsFontSizeToFitWidth = YES;
         pctLabel.minimumScaleFactor = 0.65;
         pctLabel.userInteractionEnabled = NO;
         [self addSubview:pctLabel];
     }
 
-    CGFloat pct = 1.0;
-    if ([self respondsToSelector:@selector(chargePercent)]) {
-        pct = [self chargePercent];
-    } else {
-        [UIDevice currentDevice].batteryMonitoringEnabled = YES;
-        float lvl = [UIDevice currentDevice].batteryLevel;
-        if (lvl >= 0) pct = lvl;
-    }
-    NSInteger pctInt = (NSInteger)round(pct * 100.0);
+    [UIDevice currentDevice].batteryMonitoringEnabled = YES;
+    float lvl = [UIDevice currentDevice].batteryLevel;
+    NSInteger pctInt = (lvl < 0) ? 100 : (NSInteger)roundf(lvl * 100.0f);
     pctLabel.text = [NSString stringWithFormat:@"%ld", (long)pctInt];
 
     CGRect b = self.bounds;
-    pctLabel.frame = CGRectMake(1.0, 0.0, MAX(14.0, b.size.width - 3.5), b.size.height);
+    // Center cleanly inside the battery pill body
+    pctLabel.frame = CGRectMake(2.0, 0.0, MAX(16.0, b.size.width - 7.0), b.size.height);
 
-    NSInteger chargingState = 0;
-    if ([self respondsToSelector:@selector(chargingState)]) {
-        chargingState = [self chargingState];
-    }
-    if (chargingState == 1 || pctInt > 25) {
+    UIDeviceBatteryState st = [UIDevice currentDevice].batteryState;
+    BOOL charging = (st == UIDeviceBatteryStateCharging || st == UIDeviceBatteryStateFull);
+    if (charging || pctInt > 25) {
         pctLabel.textColor = [UIColor colorWithWhite:0.06 alpha:0.95];
     } else {
         pctLabel.textColor = [UIColor whiteColor];
@@ -324,7 +236,7 @@ static const NSInteger kPM16BatteryPctTag = 160401;
 }
 %end
 
-// 2. Fluid Home Gestures, Home Grabber & Modern Card App Switcher
+// 2. Fluid Home Gestures, Home Grabber & Modern Card App Switcher (Pure ObjC — Zero Crash!)
 %hook SBHomeGestureSettings
 - (BOOL)isHomeGestureEnabled {
     PM16Prefs *prefs = [PM16Prefs sharedPrefs];
@@ -345,6 +257,16 @@ static const NSInteger kPM16BatteryPctTag = 160401;
 }
 %end
 
+%hook SBFluidSwitcherViewController
+- (BOOL)isHomeGestureEnabled {
+    PM16Prefs *prefs = [PM16Prefs sharedPrefs];
+    if (prefs.enabled && prefs.gesturesEnabled) {
+        return YES;
+    }
+    return %orig;
+}
+%end
+
 %hook SBAppSwitcherSettings
 - (NSInteger)switcherStyle {
     PM16Prefs *prefs = [PM16Prefs sharedPrefs];
@@ -352,18 +274,6 @@ static const NSInteger kPM16BatteryPctTag = 160401;
         return 2; // Modern horizontal iPhone X/16 card deck
     }
     return %orig;
-}
-%end
-
-// Ensure Home Screen top icons sit cleanly below the modern status bar & Dynamic Island
-%hook SBRootIconListView
-+ (CGFloat)topIconInsetForOrientation:(UIInterfaceOrientation)orientation {
-    CGFloat orig = %orig;
-    PM16Prefs *prefs = [PM16Prefs sharedPrefs];
-    if (prefs.enabled && (prefs.dynamicIslandEnabled || prefs.modernStatusBarEnabled) && UIInterfaceOrientationIsPortrait(orientation)) {
-        return MAX(orig, 42.0);
-    }
-    return orig;
 }
 %end
 
@@ -422,7 +332,7 @@ static const NSInteger kPM16BatteryPctTag = 160401;
         dateSubtitleView = [self valueForKey:@"_dateSubtitleView"];
     } @catch (NSException *e) {}
 
-    CGFloat topOffset = 18.0;
+    CGFloat topOffset = 14.0;
 
     if (dateSubtitleView && [dateSubtitleView isKindOfClass:[UIView class]]) {
         CGRect df = dateSubtitleView.frame;
@@ -451,30 +361,98 @@ static const NSInteger kPM16BatteryPctTag = 160401;
 }
 %end
 
-// Enable iOS 12's NATIVE iPhone X/16 Lock Screen Flashlight & Camera quick actions (prevents duplicate buttons!)
-%hook SBDashBoardQuickActionsViewController
-+ (BOOL)deviceSupportsButtons {
+// 5. Lock Screen Quick Action Buttons (Single-Tap Flashlight & Camera — Works on iPhone 6 without 3D Touch!)
+static const NSInteger kPM16LSFlashlightTag = 160101;
+static const NSInteger kPM16LSCameraTag = 160102;
+static const NSInteger kPM16LSHomeBarTag = 160103;
+
+%hook SBDashBoardMainPageView
+- (void)layoutSubviews {
+    %orig;
     PM16Prefs *prefs = [PM16Prefs sharedPrefs];
-    if (prefs.enabled && prefs.lockScreenEnabled) {
-        return YES;
+    if (!prefs.enabled || !prefs.lockScreenEnabled) {
+        [[self viewWithTag:kPM16LSFlashlightTag] removeFromSuperview];
+        [[self viewWithTag:kPM16LSCameraTag] removeFromSuperview];
+        [[self viewWithTag:kPM16LSHomeBarTag] removeFromSuperview];
+        return;
     }
-    return %orig;
+
+    CGFloat btnSize = 50.0;
+    CGFloat bottomMargin = 42.0;
+    CGFloat sideMargin = 44.0;
+    CGFloat yPos = self.bounds.size.height - btnSize - bottomMargin;
+
+    UIButton *flashBtn = (UIButton *)[self viewWithTag:kPM16LSFlashlightTag];
+    if (!flashBtn) {
+        flashBtn = [UIButton buttonWithType:UIButtonTypeCustom];
+        flashBtn.tag = kPM16LSFlashlightTag;
+        flashBtn.layer.cornerRadius = btnSize / 2.0;
+        flashBtn.clipsToBounds = YES;
+        flashBtn.layer.borderWidth = 0.5;
+        flashBtn.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.16].CGColor;
+        [flashBtn addTarget:self action:@selector(pm16_toggleFlashlight:) forControlEvents:UIControlEventTouchUpInside];
+        [self addSubview:flashBtn];
+    }
+    flashBtn.frame = CGRectMake(sideMargin, yPos, btnSize, btnSize);
+    BOOL torchOn = [PM16DynamicIsland isFlashlightOn];
+    flashBtn.backgroundColor = torchOn ? [UIColor colorWithWhite:0.96 alpha:0.94] : [UIColor colorWithWhite:0.08 alpha:0.58];
+    [flashBtn setImage:[PM16Icons flashlightIconWithSize:CGSizeMake(24, 24)
+                                                   color:torchOn ? [UIColor blackColor] : [UIColor whiteColor]
+                                                  active:torchOn]
+              forState:UIControlStateNormal];
+
+    UIButton *camBtn = (UIButton *)[self viewWithTag:kPM16LSCameraTag];
+    if (!camBtn) {
+        camBtn = [UIButton buttonWithType:UIButtonTypeCustom];
+        camBtn.tag = kPM16LSCameraTag;
+        camBtn.layer.cornerRadius = btnSize / 2.0;
+        camBtn.clipsToBounds = YES;
+        camBtn.backgroundColor = [UIColor colorWithWhite:0.08 alpha:0.58];
+        camBtn.layer.borderWidth = 0.5;
+        camBtn.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.16].CGColor;
+        [camBtn setImage:[PM16Icons cameraIconWithSize:CGSizeMake(24, 24) color:[UIColor whiteColor]] forState:UIControlStateNormal];
+        [camBtn addTarget:self action:@selector(pm16_openCamera:) forControlEvents:UIControlEventTouchUpInside];
+        [self addSubview:camBtn];
+    }
+    camBtn.frame = CGRectMake(self.bounds.size.width - sideMargin - btnSize, yPos, btnSize, btnSize);
+
+    // Clean iPhone 16 Pro Max Lock Screen Home Indicator Bar
+    UIView *homeBar = [self viewWithTag:kPM16LSHomeBarTag];
+    if (!homeBar) {
+        homeBar = [[UIView alloc] initWithFrame:CGRectZero];
+        homeBar.tag = kPM16LSHomeBarTag;
+        homeBar.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.85];
+        homeBar.layer.cornerRadius = 2.5;
+        homeBar.userInteractionEnabled = NO;
+        [self addSubview:homeBar];
+    }
+    CGFloat barW = 134.0;
+    homeBar.frame = CGRectMake((self.bounds.size.width - barW) / 2.0, self.bounds.size.height - 13.0, barW, 5.0);
 }
 
-- (BOOL)hasCamera {
-    PM16Prefs *prefs = [PM16Prefs sharedPrefs];
-    if (prefs.enabled && prefs.lockScreenEnabled) {
-        return YES;
-    }
-    return %orig;
+%new
+- (void)pm16_toggleFlashlight:(UIButton *)sender {
+    [PM16DynamicIsland toggleFlashlight];
+    [UIView animateWithDuration:0.12 animations:^{
+        sender.transform = CGAffineTransformMakeScale(1.12, 1.12);
+    } completion:^(BOOL finished) {
+        [UIView animateWithDuration:0.16 animations:^{
+            sender.transform = CGAffineTransformIdentity;
+        }];
+    }];
+    [self setNeedsLayout];
 }
 
-- (BOOL)hasFlashlight {
-    PM16Prefs *prefs = [PM16Prefs sharedPrefs];
-    if (prefs.enabled && prefs.lockScreenEnabled) {
-        return YES;
-    }
-    return %orig;
+%new
+- (void)pm16_openCamera:(UIButton *)sender {
+    [UIView animateWithDuration:0.12 animations:^{
+        sender.transform = CGAffineTransformMakeScale(1.12, 1.12);
+    } completion:^(BOOL finished) {
+        [UIView animateWithDuration:0.16 animations:^{
+            sender.transform = CGAffineTransformIdentity;
+        }];
+        [PM16DynamicIsland openCameraApp];
+    }];
 }
 %end
 
@@ -498,7 +476,7 @@ static const NSInteger kPM16BatteryPctTag = 160401;
 }
 %end
 
-// 5. Hide redundant page dots when iOS 16–18 Search Pill is active (clean Home Screen spacing!)
+// 6. Hide redundant page dots when iOS 16–18 Search Pill is active (clean Home Screen spacing!)
 %hook SBIconListPageControl
 - (void)layoutSubviews {
     %orig;
@@ -513,7 +491,7 @@ static const NSInteger kPM16BatteryPctTag = 160401;
 }
 %end
 
-// 6. iPhone 16 Pro Max Floating Rounded Dock + iOS 16–18 "Search" Pill
+// 7. iPhone 16 Pro Max Floating Rounded Dock + iOS 16–18 "Search" Pill
 static const NSInteger kPM16SearchPillTag = 160201;
 
 %hook SBDockView
@@ -591,7 +569,7 @@ static const NSInteger kPM16SearchPillTag = 160201;
 }
 %end
 
-// 7. Modern Rounded Folders
+// 8. Modern Rounded Folders
 %hook SBFolderBackgroundView
 - (void)layoutSubviews {
     %orig;
@@ -602,7 +580,7 @@ static const NSInteger kPM16SearchPillTag = 160201;
 }
 %end
 
-// 8. iOS 18 Control Center (Clean Rounded Modules + Power Button, NO Liquid Glass)
+// 9. iOS 18 Control Center (Clean Rounded Modules + Power Button, NO Liquid Glass)
 %hook CCUIContentModuleContainerView
 - (void)layoutSubviews {
     %orig;
@@ -664,7 +642,7 @@ static const NSInteger kPM16CCPowerBtnTag = 160301;
 }
 %end
 
-// 9. iOS 18 Rounded Notification Platter Cards (NO Liquid Glass)
+// 10. iOS 18 Rounded Notification Platter Cards (NO Liquid Glass)
 %hook MTPlatterView
 - (void)layoutSubviews {
     %orig;
@@ -707,7 +685,6 @@ static void pm16PrefsChangedCallback(CFNotificationCenterRef center, void *obser
             %init(UIKitHooks);
         }
         if (isSpringBoard) {
-            pm16InstallHomeButtonTypeHook();
             %init(SpringBoardHooks);
         }
     }

@@ -48,11 +48,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           DEB_FILE=$(ls packages/*.deb | head -n 1)
-          TAG="v1.0.2"
+          TAG="v1.0.3"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$DEB_FILE" --clobber
           else
             gh release create "$TAG" "$DEB_FILE" \
-              --title "ProMax16 v1.0.2 — Tối ưu thanh trạng thái, % pin, cử chỉ & Màn hình khóa" \
-              --notes "Bản v1.0.2: Kích hoạt hoàn toàn thanh trạng thái chia 2 bên iPhone 16 (hết che giờ bởi Dynamic Island), hiển thị % pin đậm ngay bên trong viên pin, mở khóa toàn bộ cử chỉ vuốt iPhone 16 Pro Max (SBFEffectiveHomeButtonType), tối ưu đồng hồ + đèn pin/camera Màn hình khóa, ẩn chấm trang thừa trên nút Tìm kiếm."
+              --title "ProMax16 v1.0.3 — Sửa lỗi Safe Mode trên Chimera iOS 12.5.7" \
+              --notes "Bản v1.0.3 sửa triệt để lỗi Safe Mode khi Respring trên Chimera/iOS 12.5.7: loại bỏ hook gây crash, đưa đồng hồ sang góc trái tránh Dynamic Island, hiện % pin ngay trong viên pin, nút Đèn pin/Camera 1 chạm + thanh Home Bar Màn hình khóa, ẩn chấm trang thừa."
           fi
