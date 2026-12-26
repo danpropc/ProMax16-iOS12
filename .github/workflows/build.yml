@@ -12,25 +12,18 @@ permissions:
 jobs:
   build:
     name: Build arm64 .deb for iOS 12.5.7
-    runs-on: macos-latest
+    runs-on: ubuntu-22.04
     env:
-      THEOS: /Users/runner/theos
+      THEOS: /home/runner/theos
+      CI: true
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install build dependencies (ldid, dpkg, xz)
+      - name: Install Theos, Linux iOS Toolchain, and iOS SDK
         run: |
-          brew install ldid dpkg xz
-
-      - name: Install Theos and iOS SDK
-        run: |
-          git clone --recursive --depth=1 https://github.com/theos/theos.git "$THEOS"
-          mkdir -p "$THEOS/sdks"
-          curl -fsSL https://github.com/theos/sdks/archive/refs/heads/master.tar.gz -o /tmp/sdks.tar.gz
-          tar -xzf /tmp/sdks.tar.gz -C /tmp
-          mv /tmp/sdks-master/iPhoneOS14.5.sdk "$THEOS/sdks/"
-          rm -rf /tmp/sdks.tar.gz /tmp/sdks-master
+          bash -c "$(curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos)"
+          ls -la "$THEOS/sdks/"
 
       - name: Build .deb package
         run: |
