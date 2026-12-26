@@ -403,18 +403,18 @@ static void pm16LoadMediaRemote(void) {
 
     switch (self.mode) {
         case PM16IslandModeCompact:
-            targetFrame = CGRectMake((screenW - 114.0) / 2.0, 7.0, 114.0, 30.0);
-            targetRadius = 15.0;
+            targetFrame = CGRectMake((screenW - 104.0) / 2.0, 6.0, 104.0, 25.0);
+            targetRadius = 12.5;
             self.window.isExpanded = NO;
             break;
         case PM16IslandModeCompactMusic:
-            targetFrame = CGRectMake((screenW - 166.0) / 2.0, 7.0, 166.0, 30.0);
-            targetRadius = 15.0;
+            targetFrame = CGRectMake((screenW - 152.0) / 2.0, 6.0, 152.0, 26.0);
+            targetRadius = 13.0;
             self.window.isExpanded = NO;
             break;
         case PM16IslandModeTransient:
-            targetFrame = CGRectMake((screenW - 224.0) / 2.0, 7.0, 224.0, 36.0);
-            targetRadius = 18.0;
+            targetFrame = CGRectMake((screenW - 216.0) / 2.0, 6.0, 216.0, 34.0);
+            targetRadius = 17.0;
             self.window.isExpanded = NO;
             break;
         case PM16IslandModeExpandedMusic:
