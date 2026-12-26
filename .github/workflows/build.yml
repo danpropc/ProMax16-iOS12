@@ -25,9 +25,16 @@ jobs:
           bash -c "$(curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos)"
           ls -la "$THEOS/sdks/"
 
-      - name: Build .deb package
+      - name: Build .deb package (iOS 12 gzip format)
         run: |
-          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME= _THEOS_PLATFORM_DPKG_DEB_COMPRESSION=gzip
+          DEB_ORIG=$(ls packages/*.deb | head -n 1)
+          mkdir -p /tmp/repack
+          dpkg-deb -R "$DEB_ORIG" /tmp/repack
+          rm -f "$DEB_ORIG"
+          dpkg-deb -Zgzip -b /tmp/repack "$DEB_ORIG"
+          rm -rf /tmp/repack
+          ar t "$DEB_ORIG"
           ls -lh packages/
 
       - name: Upload .deb artifact
@@ -41,11 +48,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           DEB_FILE=$(ls packages/*.deb | head -n 1)
-          TAG="v1.0.0"
+          TAG="v1.0.1"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$DEB_FILE" --clobber
           else
             gh release create "$TAG" "$DEB_FILE" \
-              --title "ProMax16 v1.0.0 — iPhone 16 Pro Max cho iPhone 6 (iOS 12.5.7)" \
-              --notes "Tweak biến iPhone 6 (iOS 12.5.7) thành trải nghiệm iPhone 16 Pro Max (phong cách iOS 18): Dynamic Island, Action Button, cử chỉ vuốt + Home Bar, Màn hình khóa iOS 18, Thanh âm lượng cạnh trái, Dock bo tròn + nút Tìm kiếm, Trung tâm điều khiển bo tròn + nút nguồn, giao diện tối. KHÔNG hiệu ứng Liquid Glass, KHÔNG giao diện iPhone Duo."
+              --title "ProMax16 v1.0.1 — iPhone 16 Pro Max cho iPhone 6 (iOS 12.5.7)" \
+              --notes "Sửa định dạng nén gói .deb sang chuẩn gzip (control.tar.gz + data.tar.gz) tương thích 100% với dpkg trên iOS 12.5.7. Tweak biến iPhone 6 (iOS 12.5.7) thành trải nghiệm iPhone 16 Pro Max (iOS 18) — KHÔNG hiệu ứng Liquid Glass, KHÔNG giao diện iPhone Duo."
           fi

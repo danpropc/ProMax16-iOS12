@@ -1,6 +1,7 @@
 TARGET := iphone:clang:latest:12.0
 ARCHS = arm64
 INSTALL_TARGET_PROCESSES = SpringBoard
+_THEOS_PLATFORM_DPKG_DEB_COMPRESSION = gzip
 
 include $(THEOS)/makefiles/common.mk
 
