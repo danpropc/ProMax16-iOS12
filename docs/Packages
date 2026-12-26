@@ -1,0 +1,17 @@
+Package: com.danpropc.promax16
+Name: ProMax16
+Description: Transform iPhone 6 (iOS 12.5.7) into an iPhone 16 Pro Max (iOS 18 style) — Dynamic Island, Fluid Gestures, iOS 18 Lock Screen, Side Volume HUD, Floating Dock, Search Pill, Control Center, and Dark Elements. No Liquid Glass, No iPhone Duo UI.
+Maintainer: danpropc
+Author: danpropc
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), preferenceloader (>= 2.2.3)
+Depiction: https://github.com/danpropc/ProMax16-iOS12
+Architecture: iphoneos-arm
+Version: 1.0.1
+Installed-Size: 216
+Filename: debs/com.danpropc.promax16_1.0.1_iphoneos-arm.deb
+Size: 45408
+MD5sum: 5d525bf366f163389ce5905d30004172
+SHA1: e7e82d3c45cf50a68f9948f7f1b7a388bad7530f
+SHA256: faf2efa43ed811ddb9eb81908bf4c67f462a2eff0568109e8648d835ea9d71d6
+

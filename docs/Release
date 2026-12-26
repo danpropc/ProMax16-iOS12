@@ -1,0 +1,16 @@
+Origin: ProMax16 Repo
+Label: ProMax16 Repo
+Suite: stable
+Version: 1.0
+Codename: ios
+Architectures: iphoneos-arm
+Components: main
+Description: ProMax16 — iPhone 16 Pro Max (iOS 18) tweak for iPhone 6 (iOS 12.5.7)
+MD5Sum:
+ d1bb6cda03bd037a58f5a8f5aca051b6 775 Packages
+ abea2be41ccbaf18b3e086137d0e3c44 549 Packages.gz
+ 3fc1c6bc113d803196ec7964d54440dd 588 Packages.bz2
+SHA256:
+ 8a38e6ec6a7e55840eebc09d10a176ad4313d0a17d586c6bfedd35a814069213 775 Packages
+ 93c32d104ec978cc1ce4b3cb98d7173b269d5cd1c03f73a383bd94b9fda6bc08 549 Packages.gz
+ 1205ca7673dd2599142772758e2526ca087dec87ee646eeb89c7b3ca261766e7 588 Packages.bz2
